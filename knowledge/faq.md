@@ -1,34 +1,58 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Phòng khám Đa khoa Tâm An — Câu hỏi thường gặp (FAQ)
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Tài liệu thông tin hành chính và dịch vụ của Phòng khám Đa khoa Tâm An (dữ liệu mô phỏng cho bài lab Day 26 Voice Agent).
+Agent chỉ trả lời thông tin hành chính và dịch vụ trong tài liệu này; không chẩn đoán bệnh hay kê đơn thuốc.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Giờ làm việc và lịch mở cửa của phòng khám?
+Phòng khám Đa khoa Tâm An mở cửa từ 7 giờ 30 sáng đến 19 giờ tối từ thứ Hai đến thứ Bảy. Chủ nhật phòng khám làm việc buổi sáng từ 7 giờ 30 đến 12 giờ trưa.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Phòng khám có làm việc ngày lễ không?
+Phòng khám nghỉ các ngày lễ lớn theo quy định nhà nước, nhưng vẫn trực cấp cứu cơ bản vào buổi sáng từ 8 giờ đến 11 giờ 30. Lịch nghỉ lễ cụ thể được thông báo trước bảy ngày trên website và fanpage phòng khám.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Địa chỉ phòng khám ở đâu và chỗ gửi xe như thế nào?
+Phòng khám đặt tại số 128 đường Láng Hạ, quận Đống Đa, Hà Nội. Hầm gửi xe máy và bãi đậu ô tô nằm ngay bên phải cổng chính và miễn phí cho khách đến khám.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## Cách đặt lịch khám trước như thế nào?
+Bạn có thể đặt lịch khám trước qua tổng đài 1900 6886 hoặc trên website phongkhamtaman chấm vn. Nên đặt trước ít nhất hai giờ để được ưu tiên vào khám đúng khung giờ đã chọn.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Đổi hoặc huỷ lịch hẹn khám thì làm sao?
+Để đổi hoặc huỷ lịch hẹn, bạn gọi tổng đài 1900 6886 hoặc nhắn tin Zalo chính thức của phòng khám trước giờ hẹn ít nhất một tiếng. Việc đổi và huỷ lịch hoàn toàn miễn phí.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Phòng khám có những chuyên khoa nào?
+Phòng khám có sáu chuyên khoa gồm Nội tổng quát, Nhi khoa, Tai Mũi Họng, Răng Hàm Mặt, Da liễu và Sản phụ khoa. Ngoài ra phòng khám có khu xét nghiệm máu, siêu âm và chụp X-quang tại chỗ.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Chi phí khám bệnh ban đầu là bao nhiêu?
+Phí khám chuyên khoa ban đầu là 200 nghìn đồng một lượt với bác sĩ chuyên khoa và 350 nghìn đồng với bác sĩ trưởng khoa. Chi phí xét nghiệm, siêu âm và thuốc được tính riêng theo bảng giá niêm yết.
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Phòng khám có áp dụng bảo hiểm y tế BHYT không?
+Phòng khám tiếp nhận bảo hiểm y tế đúng tuyến và thông tuyến quận huyện theo quy định hiện hành. Bạn cần mang theo căn cước công dân gắn chip hoặc ứng dụng VssID khi làm thủ tục tại quầy lễ tân.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Có hỗ trợ bảo lãnh viện phí bảo hiểm tư nhân không?
+Có, phòng khám liên kết bảo lãnh viện phí trực tiếp với các hãng bảo hiểm như Bảo Việt, PVI, Manulife và Prudential. Bạn chỉ cần xuất trình thẻ bảo hiểm và căn cước công dân trước khi khám.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Đi khám cần mang theo giấy tờ gì?
+Khi đến khám bạn cần mang theo căn cước công dân và thẻ bảo hiểm y tế nếu có. Nếu khám lại hoặc có bệnh nền, nên mang theo sổ khám bệnh, kết quả xét nghiệm cũ và đơn thuốc đang dùng.
+
+## Trước khi xét nghiệm máu có cần nhịn ăn không?
+Với xét nghiệm đường huyết và mỡ máu, bạn cần nhịn ăn từ 8 đến 10 tiếng trước khi lấy mẫu, chỉ nên uống nước lọc. Các xét nghiệm công thức máu thông thường thì không bắt buộc nhịn ăn.
+
+## Bao lâu thì có kết quả xét nghiệm và nhận kết quả ở đâu?
+Kết quả xét nghiệm máu và nước tiểu thông thường có sau 60 đến 90 phút. Bạn có thể nhận bản giấy tại quầy trả kết quả tầng một hoặc xem bản điện tử qua mã tra cứu gửi tin nhắn SMS.
+
+## Phòng khám có dịch vụ khám sức khoẻ tổng quát không?
+Có, phòng khám có gói khám sức khoẻ tổng quát cơ bản giá 1 triệu 200 nghìn đồng và gói nâng cao giá 2 triệu 500 nghìn đồng. Toàn bộ quy trình khám gói tổng quát hoàn thành trong khoảng hai đến ba giờ.
+
+## Phòng khám có tiêm chủng vắc xin cho trẻ em và người lớn không?
+Có, phòng tiêm chủng tầng hai cung cấp vắc xin cúm mùa, viêm gan B, HPV và các mũi cơ bản cho trẻ nhỏ. Khách hàng được bác sĩ khám sàng lọc miễn phí trước khi tiêm và theo dõi 30 phút sau tiêm.
+
+## Phòng khám có nhà thuốc bán thuốc theo đơn không?
+Nhà thuốc đạt chuẩn GPP nằm ngay tại sảnh tầng một của phòng khám và hoạt động cùng khung giờ mở cửa. Dược sĩ sẽ tư vấn cách dùng thuốc chi tiết theo đúng đơn bác sĩ kê.
+
+## Các hình thức thanh toán được chấp nhận?
+Phòng khám chấp nhận thanh toán bằng tiền mặt, chuyển khoản mã QR ngân hàng, thẻ ATM nội địa và thẻ tín dụng quốc tế Visa hoặc Mastercard.
+
+## Có xuất hoá đơn đỏ điện tử VAT không?
+Có, phòng khám hỗ trợ xuất hoá đơn giá trị gia tăng điện tử ngay trong ngày khám. Bạn chỉ cần cung cấp thông tin công ty hoặc cá nhân và địa chỉ email tại quầy thu ngân trước khi ra về.
+
+## Phòng khám có dịch vụ lấy mẫu xét nghiệm tại nhà không?
+Có, phòng khám cung cấp dịch vụ lấy mẫu xét nghiệm tại nhà trong khu vực nội thành Hà Nội từ 6 giờ 30 đến 11 giờ sáng. Phí di chuyển là 50 nghìn đồng một lượt và miễn phí cho hoá đơn xét nghiệm từ 1 triệu đồng trở lên.

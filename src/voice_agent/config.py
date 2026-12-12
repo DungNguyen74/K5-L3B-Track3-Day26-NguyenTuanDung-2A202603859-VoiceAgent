@@ -12,7 +12,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-LLM_PROVIDERS = ("openai", "anthropic")
+LLM_PROVIDERS = ("openai", "anthropic", "gemini_live")
 STT_PROVIDERS = ("openai", "deepgram")
 TTS_PROVIDERS = ("openai", "cartesia")
 
@@ -20,6 +20,7 @@ TTS_PROVIDERS = ("openai", "cartesia")
 API_KEY_ENV = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
+    "gemini_live": "GEMINI_API_KEY",
     "deepgram": "DEEPGRAM_API_KEY",
     "cartesia": "CARTESIA_API_KEY",
 }
@@ -27,6 +28,7 @@ API_KEY_ENV = {
 DEFAULT_MODELS = {
     ("llm", "openai"): "gpt-4.1-mini",
     ("llm", "anthropic"): "",  # để Pipecat chọn mặc định
+    ("llm", "gemini_live"): "models/gemini-4-live",
     ("stt", "openai"): "gpt-4o-transcribe",
     ("stt", "deepgram"): "nova-3",
     ("tts", "openai"): "gpt-realtime-2.1-mini",
@@ -73,6 +75,11 @@ class AgentConfig:
     api_keys: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     # ------------------------------------------------------------------ helpers
+    @property
+    def is_realtime(self) -> bool:
+        """True nếu dùng pipeline speech-to-speech (Gemini Live), không cần STT/TTS rời."""
+        return self.llm_provider == "gemini_live"
+
     def model_for(self, kind: str) -> str:
         """Model đã cấu hình, hoặc mặc định theo provider."""
         explicit = getattr(self, f"{kind}_model")
@@ -80,6 +87,8 @@ class AgentConfig:
         return explicit or DEFAULT_MODELS.get((kind, provider), "")
 
     def required_providers(self) -> set[str]:
+        if self.is_realtime:
+            return {self.llm_provider}
         return {self.llm_provider, self.stt_provider, self.tts_provider}
 
     def api_key(self, provider: str) -> str:
@@ -89,11 +98,12 @@ class AgentConfig:
         """Ném ConfigError nếu cấu hình sai. Gom hết lỗi vào một thông báo."""
         errors: list[str] = []
         _check_choice(errors, "LLM_PROVIDER", self.llm_provider, LLM_PROVIDERS)
-        _check_choice(errors, "STT_PROVIDER", self.stt_provider, STT_PROVIDERS)
-        _check_choice(errors, "TTS_PROVIDER", self.tts_provider, TTS_PROVIDERS)
+        if not self.is_realtime:
+            _check_choice(errors, "STT_PROVIDER", self.stt_provider, STT_PROVIDERS)
+            _check_choice(errors, "TTS_PROVIDER", self.tts_provider, TTS_PROVIDERS)
+            _check_range(errors, "TTS_SPEED", self.tts_speed, 0.25, 1.5)
         _check_range(errors, "LLM_TEMPERATURE", self.llm_temperature, 0.0, 2.0)
         _check_range(errors, "LLM_MAX_TOKENS", self.llm_max_tokens, 16, 4096)
-        _check_range(errors, "TTS_SPEED", self.tts_speed, 0.25, 1.5)
         _check_range(errors, "VAD_STOP_SECS", self.vad_stop_secs, 0.1, 3.0)
         _check_range(errors, "VAD_CONFIDENCE", self.vad_confidence, 0.0, 1.0)
         _check_range(errors, "KB_TOP_K", self.kb_top_k, 1, 20)
@@ -103,7 +113,11 @@ class AgentConfig:
             errors.append("AGENT_NAME không được để trống")
         if not self.knowledge_path.is_file():
             errors.append(f"KNOWLEDGE_PATH không tồn tại: {self.knowledge_path}")
-        if self.tts_provider == "cartesia" and not _looks_like_uuid(self.tts_voice):
+        if (
+            not self.is_realtime
+            and self.tts_provider == "cartesia"
+            and not _looks_like_uuid(self.tts_voice)
+        ):
             errors.append("TTS_VOICE với cartesia phải là voice id dạng UUID")
 
         for provider in sorted(self.required_providers()):
@@ -116,15 +130,27 @@ class AgentConfig:
 
     def summary(self) -> dict[str, str]:
         """Bảng tóm tắt để in ra màn hình — key đã được che."""
+        stt_desc = (
+            "(tích hợp trong gemini_live)"
+            if self.is_realtime
+            else f"{self.stt_provider}:{self.model_for('stt') or 'default'}"
+        )
+        tts_desc = (
+            f"gemini_live voice={self.tts_voice or 'Aoede'}"
+            if self.is_realtime
+            else f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
+            f"voice={self.tts_voice} speed={self.tts_speed}"
+        )
+        mode = "realtime (speech-to-speech)" if self.is_realtime else "cascade (STT->LLM->TTS)"
         return {
             "agent": f"{self.agent_name} ({self.language})",
+            "mode": mode,
             "knowledge": str(self.knowledge_path),
             "llm": f"{self.llm_provider}:{self.model_for('llm') or 'default'}"
-            + (f" @ {self.llm_base_url}" if self.llm_base_url else ""),
+            + (f" @ {self.llm_base_url}" if self.llm_base_url and not self.is_realtime else ""),
             "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}",
-            "stt": f"{self.stt_provider}:{self.model_for('stt') or 'default'}",
-            "tts": f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
-            f"voice={self.tts_voice} speed={self.tts_speed}",
+            "stt": stt_desc,
+            "tts": tts_desc,
             "vad": f"stop_secs={self.vad_stop_secs}, confidence={self.vad_confidence}",
             "interruptions": str(self.allow_interruptions),
             **{

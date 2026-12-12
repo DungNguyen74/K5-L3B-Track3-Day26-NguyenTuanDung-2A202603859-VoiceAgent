@@ -12,6 +12,9 @@ from .conftest import ROOT
 SECRET_PATTERNS = [
     # OpenAI / Anthropic. Không khớp giữa từ (vd: "task-management-...").
     re.compile(r"(?<![A-Za-z0-9_-])sk-(?!replace_me)[A-Za-z0-9_-]{20,}"),
+    # Google Gemini API keys (AI Studio AIza... và Google Cloud API key AQ.Ab8...).
+    re.compile(r"(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{30,}"),
+    re.compile(r"(?<![A-Za-z0-9_-])AQ\.Ab8[0-9A-Za-z_-]{20,}"),
     # Deepgram: 40 ký tự hex đứng sau tên biến. Mã commit Git cũng dài 40 hex nên không khớp trần.
     re.compile(r"(?i)deepgram\w*\s*[=:]\s*[\"']?[0-9a-f]{40}\b"),
 ]
